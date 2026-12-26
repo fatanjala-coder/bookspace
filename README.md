@@ -168,6 +168,41 @@ php artisan migrate --seed
 
 ---
 
+## 🚀 Deploy ke Railway
+
+Aplikasi ini kompatibel dengan **Railpack** (builder default Railway): PHP 8.4 + FrankenPHP, Composer `--no-dev --optimize-autoloader`, dan `npm run build` otomatis saat build.
+
+1. Buat project baru di Railway → **Deploy from GitHub repo** → pilih `fatanjala-coder/bookspace`.
+2. Tambahkan service **MySQL** (`New → Database → MySQL`) dalam project yang sama.
+3. Set environment variables pada service web (semua kredensial memakai *reference variables* Railway, bukan hardcode):
+   ```env
+   APP_NAME=Bookspace
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_KEY=<hasil: php artisan key:generate --show>
+   APP_URL=https://<domain>.up.railway.app
+
+   DB_CONNECTION=mysql
+   DB_HOST=${{MySQL.MYSQLHOST}}
+   DB_PORT=${{MySQL.MYSQLPORT}}
+   DB_DATABASE=${{MySQL.MYSQLDATABASE}}
+   DB_USERNAME=${{MySQL.MYSQLUSER}}
+   DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+
+   SESSION_DRIVER=database
+   CACHE_STORE=database
+   QUEUE_CONNECTION=database
+   LOG_CHANNEL=stderr
+   FILESYSTEM_DISK=public
+   ```
+4. **Storage cover persisten**: tambahkan **Volume** pada service web dengan mount path `/app/storage/app/public` (1 replica). Railpack otomatis menjalankan `php artisan storage:link` dan `php artisan migrate --force` saat container start; healthcheck memakai `GET /up`.
+5. **Jangan** menjalankan `db:seed` di produksi agar tidak membuat akun demo di database publik.
+6. Setiap push ke branch `main` memicu redeploy otomatis via GitHub.
+
+> Alternatif storage: gunakan S3-compatible (Cloudflare R2 / AWS S3) dengan `FILESYSTEM_DISK=s3` + variabel `AWS_*` bila tidak memakai volume.
+
+---
+
 ## 🧪 Testing
 
 ```bash

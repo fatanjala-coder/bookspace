@@ -6,7 +6,9 @@
     "keywords": ["laravel", "book-management", "library", "tailwindcss", "mysql"],
     "license": "MIT",
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
+        "ext-gd": "*",
+        "ext-pdo_mysql": "*",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0"
     },

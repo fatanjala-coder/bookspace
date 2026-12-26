@@ -1,0 +1,21 @@
+<a href="{{ route('books.show', $book) }}"
+    class="card group flex flex-col p-4 transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-card">
+    <div class="flex gap-4">
+        @include('books._cover', ['book' => $book, 'size' => 'md'])
+        <div class="flex min-w-0 flex-1 flex-col">
+            <span class="status-badge w-fit {{ \App\Models\Book::STATUS_BADGES[$book->reading_status] ?? '' }}">
+                {{ $book->status_label }}
+            </span>
+            <h3 class="mt-2.5 line-clamp-2 font-display text-base font-bold leading-snug text-ink group-hover:text-brand-700">
+                {{ $book->title }}
+            </h3>
+            <p class="mt-1 line-clamp-1 text-sm text-stone-500">{{ $book->author }}</p>
+            <p class="mt-auto pt-3 text-xs text-stone-400">{{ $book->category }} &middot; {{ $book->publication_year }}</p>
+        </div>
+    </div>
+    @if ($book->description)
+        <p class="mt-3 line-clamp-2 border-t border-stone-100 pt-3 text-xs leading-relaxed text-stone-500">
+            {{ $book->description }}
+        </p>
+    @endif
+</a>

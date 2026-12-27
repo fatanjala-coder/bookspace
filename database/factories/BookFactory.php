@@ -76,6 +76,7 @@ class BookFactory extends Factory
             'description' => fake()->optional(0.8)->paragraph(2),
             'cover_path' => null,
             'reading_status' => fake()->randomElement(array_keys(Book::STATUSES)),
+            'visibility' => Book::VISIBILITY_PRIVATE,
         ];
     }
 
@@ -83,6 +84,13 @@ class BookFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'reading_status' => $status,
+        ]);
+    }
+
+    public function public(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'visibility' => Book::VISIBILITY_PUBLIC,
         ]);
     }
 }

@@ -25,6 +25,7 @@ class BookRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:5000'],
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'reading_status' => ['required', Rule::in(array_keys(Book::STATUSES))],
+            'visibility' => ['sometimes', Rule::in(array_keys(Book::VISIBILITIES))],
             'remove_cover' => ['nullable', 'boolean'],
         ];
     }

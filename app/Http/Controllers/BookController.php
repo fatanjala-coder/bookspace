@@ -47,6 +47,7 @@ class BookController extends Controller
     {
         $data = $request->safe()->except(['cover', 'remove_cover']);
         $data['user_id'] = auth()->id();
+        $data['visibility'] = $data['visibility'] ?? Book::VISIBILITY_PRIVATE;
 
         if ($request->hasFile('cover')) {
             $data['cover_path'] = $request->file('cover')->store('covers', 'public');
@@ -58,11 +59,20 @@ class BookController extends Controller
             ->with('success', 'Buku berhasil ditambahkan ke koleksi Anda.');
     }
 
-    public function show(Book $book): View
+    public function show(Book $book): View|RedirectResponse
     {
+        if (! auth()->check() && ! $book->isPublic) {
+            return redirect()->route('login');
+        }
+
         $this->authorize('view', $book);
 
-        return view('books.show', compact('book'));
+        $book->load([
+            'user:id,name,username,bio,profile_photo_path',
+            'reviews' => fn ($query) => $query->latest()->with('user:id,name,username,profile_photo_path'),
+        ])->loadCount('reviews')->loadAvg('reviews', 'rating');
+
+        return view($book->user_id === auth()->id() ? 'books.show' : 'books.public', compact('book'));
     }
 
     public function edit(Book $book): View
@@ -79,6 +89,7 @@ class BookController extends Controller
         $this->authorize('update', $book);
 
         $data = $request->safe()->except(['cover', 'remove_cover']);
+        $data['visibility'] = $data['visibility'] ?? $book->visibility;
 
         if ($request->boolean('remove_cover') && $book->cover_path) {
             Storage::disk('public')->delete($book->cover_path);

@@ -15,8 +15,10 @@ class DatabaseSeeder extends Seeder
             ['email' => 'demo@bookspace.test'],
             [
                 'name' => 'Demo Reader',
+                'username' => 'demo_reader',
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
+                'bio' => 'Akun demo Bookspace.',
             ],
         );
 

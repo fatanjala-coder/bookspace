@@ -65,6 +65,16 @@
         @error('reading_status') <p class="field-error">{{ $message }}</p> @enderror
     </div>
 
+    <div>
+        <label for="visibility" class="field-label">Visibilitas <span class="text-rose-500">*</span></label>
+        <select id="visibility" name="visibility" required class="field-input @error('visibility') border-rose-400 @enderror">
+            <option value="private" @selected(old('visibility', $book->visibility ?? \App\Models\Book::VISIBILITY_PRIVATE) === 'private')>Private — hanya Anda</option>
+            <option value="public" @selected(old('visibility', $book->visibility ?? \App\Models\Book::VISIBILITY_PRIVATE) === 'public')>Public — tampil di profil & Explore</option>
+        </select>
+        <p class="mt-1.5 text-xs text-stone-400">Default: Private. Buku public bisa dilihat pengguna lain.</p>
+        @error('visibility') <p class="field-error">{{ $message }}</p> @enderror
+    </div>
+
     <div class="md:col-span-2">
         <label for="description" class="field-label">Deskripsi Buku <span class="font-normal text-stone-400">(opsional)</span></label>
         <textarea id="description" name="description" rows="4" maxlength="5000"

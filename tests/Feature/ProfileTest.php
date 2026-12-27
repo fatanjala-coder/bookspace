@@ -26,13 +26,17 @@ class ProfileTest extends TestCase
 
         $this->actingAs($user)->patch('/profile', [
             'name' => 'Nama Baru',
+            'username' => 'nama_baru',
             'email' => 'baru@example.com',
+            'bio' => 'Bio singkat.',
         ])->assertRedirect(route('profile.edit'));
 
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
             'name' => 'Nama Baru',
+            'username' => 'nama_baru',
             'email' => 'baru@example.com',
+            'bio' => 'Bio singkat.',
         ]);
     }
 
@@ -53,6 +57,7 @@ class ProfileTest extends TestCase
 
         $this->actingAs($user)->patch('/profile', [
             'name' => $user->name,
+            'username' => $user->username,
             'email' => $user->email,
             'current_password' => 'oldpassword',
             'password' => 'newpassword123',
@@ -68,6 +73,7 @@ class ProfileTest extends TestCase
 
         $this->actingAs($user)->patch('/profile', [
             'name' => $user->name,
+            'username' => $user->username,
             'email' => $user->email,
             'current_password' => 'salah',
             'password' => 'newpassword123',

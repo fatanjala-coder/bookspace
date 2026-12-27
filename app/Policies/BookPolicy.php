@@ -7,9 +7,9 @@ use App\Models\User;
 
 class BookPolicy
 {
-    public function view(User $user, Book $book): bool
+    public function view(?User $user, Book $book): bool
     {
-        return $book->user_id === $user->id;
+        return $book->isPublic || ($user !== null && $book->user_id === $user->id);
     }
 
     public function update(User $user, Book $book): bool

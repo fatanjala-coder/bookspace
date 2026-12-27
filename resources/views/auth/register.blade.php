@@ -19,6 +19,19 @@
         </div>
 
         <div>
+            <label for="username" class="field-label">Username <span class="font-normal text-stone-400">(opsional)</span></label>
+            <div class="relative">
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-stone-400">@</span>
+                <input id="username" name="username" type="text" value="{{ old('username') }}" autocomplete="username"
+                    placeholder="nama_pengguna" class="field-input pl-8 @error('username') border-rose-400 @enderror" minlength="3" maxlength="30">
+            </div>
+            <p class="mt-1.5 text-xs text-stone-400">Huruf, angka, dan underscore. Akan dibuat otomatis bila dikosongkan.</p>
+            @error('username')
+                <p class="field-error">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
             <label for="email" class="field-label">Email</label>
             <input id="email" name="email" type="email" value="{{ old('email') }}" required autocomplete="email"
                 placeholder="nama@email.com" class="field-input @error('email') border-rose-400 @enderror">

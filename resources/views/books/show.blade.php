@@ -19,6 +19,9 @@
                         {{ $book->status_label }}
                     </span>
                     <span class="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-medium text-stone-600">{{ $book->category }}</span>
+                    <span class="rounded-full px-2.5 py-1 text-xs font-medium {{ $book->isPublic ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-100' : 'bg-stone-100 text-stone-600' }}">
+                        {{ $book->isPublic ? 'Public' : 'Private' }}
+                    </span>
                 </div>
 
                 <h2 class="mt-4 font-display text-2xl font-bold leading-tight text-ink sm:text-3xl">{{ $book->title }}</h2>
@@ -78,6 +81,9 @@
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Z"/></svg>
                         Edit Buku
                     </a>
+                    @if ($book->isPublic && auth()->user()->username)
+                        <a href="{{ route('books.show', $book) }}" class="btn-secondary">Lihat Halaman Publik</a>
+                    @endif
                     <form method="POST" action="{{ route('books.destroy', $book) }}"
                         data-confirm="Buku &quot;{{ $book->title }}&quot; akan dihapus permanen dari koleksi Anda. Tindakan ini tidak dapat dibatalkan."
                         data-confirm-title="Hapus Buku?">
@@ -90,6 +96,55 @@
                     </form>
                 </div>
             </div>
+        </div>
+
+        @php
+            $avgRating = $book->reviews_avg_rating ? number_format((float) $book->reviews_avg_rating, 1) : null;
+        @endphp
+        <div class="mt-6 card p-5 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="font-display text-lg font-bold text-ink">Review & Rating</h3>
+                    <p class="mt-1 text-sm text-stone-500">Ulasan untuk buku ini (terlihat publik jika buku public).</p>
+                </div>
+                <div class="text-sm text-stone-600">
+                    <span class="font-semibold text-ink">{{ $book->reviews_count }}</span> ulasan
+                    @if ($avgRating)
+                        <span class="mx-1 text-stone-300">•</span>
+                        <span class="font-semibold text-amber-600">★ {{ $avgRating }}</span>
+                    @endif
+                </div>
+            </div>
+
+            @if ($book->reviews->isEmpty())
+                <p class="mt-4 text-sm text-stone-500">Belum ada review untuk buku ini.</p>
+            @else
+                <div class="mt-5 space-y-4">
+                    @foreach ($book->reviews as $review)
+                        <div class="rounded-xl border border-stone-100 bg-stone-50/60 p-4">
+                            <div class="flex flex-wrap items-start justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    @if ($review->user?->profile_photo_url)
+                                        <img src="{{ $review->user->profile_photo_url }}" alt="{{ $review->user->name }}" class="h-9 w-9 rounded-full object-cover">
+                                    @else
+                                        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">{{ strtoupper(substr($review->user->name ?? 'U', 0, 1)) }}</span>
+                                    @endif
+                                    <div>
+                                        <p class="text-sm font-semibold text-ink">{{ $review->user->name ?? 'Pengguna' }}</p>
+                                        <p class="text-xs text-stone-400">{{ '@'.($review->user->username ?? 'user') }} · {{ $review->created_at->diffForHumans() }}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1 text-amber-500" aria-label="Rating {{ $review->rating }} dari 5">
+                                    @for ($i = 1; $i <= 5; $i++)
+                                        <svg class="h-4 w-4 {{ $i <= $review->rating ? 'fill-current' : 'fill-stone-200 text-stone-200' }}" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                    @endfor
+                                </div>
+                            </div>
+                            <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-stone-600">{{ $review->review }}</p>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
         </div>
     </div>
 @endsection

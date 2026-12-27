@@ -18,7 +18,12 @@ class RegisteredUserController extends Controller
 
     public function store(RegisterRequest $request): RedirectResponse
     {
-        $user = User::create($request->validated());
+        $data = $request->validated();
+        $data['username'] = ! empty($data['username'])
+            ? strtolower($data['username'])
+            : User::generateUniqueUsername($data['name']);
+
+        $user = User::create($data);
 
         Auth::login($user);
         $request->session()->regenerate();

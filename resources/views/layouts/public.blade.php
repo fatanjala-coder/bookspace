@@ -20,7 +20,8 @@
             </a>
 
             <nav class="ml-2 hidden items-center gap-1 md:flex">
-                <a href="{{ route('explore') }}" class="rounded-xl px-3.5 py-2 text-sm font-medium {{ request()->routeIs('explore') ? 'bg-brand-50 text-brand-700' : 'text-stone-600 hover:bg-stone-50 hover:text-ink' }}">Explore</a>
+                <a href="{{ route('explore') }}" class="rounded-xl px-3.5 py-2 text-sm font-medium {{ request()->routeIs('explore') ? 'bg-brand-50 text-brand-700' : 'text-stone-600 hover:bg-stone-50 hover:text-ink' }}">Explore Books</a>
+                <a href="{{ route('users.discover') }}" class="rounded-xl px-3.5 py-2 text-sm font-medium {{ request()->routeIs('users.discover') ? 'bg-brand-50 text-brand-700' : 'text-stone-600 hover:bg-stone-50 hover:text-ink' }}">Discover Users</a>
                 @auth
                     <a href="{{ route('dashboard') }}" class="rounded-xl px-3.5 py-2 text-sm font-medium text-stone-600 hover:bg-stone-50 hover:text-ink">Dashboard</a>
                     <a href="{{ route('books.index') }}" class="rounded-xl px-3.5 py-2 text-sm font-medium text-stone-600 hover:bg-stone-50 hover:text-ink">My Books</a>
@@ -43,6 +44,7 @@
         <div class="border-t border-stone-100 px-4 py-2 md:hidden">
             <div class="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto">
                 <a href="{{ route('explore') }}" class="rounded-lg px-3 py-1.5 text-sm font-medium {{ request()->routeIs('explore') ? 'bg-brand-50 text-brand-700' : 'text-stone-600' }}">Explore</a>
+                <a href="{{ route('users.discover') }}" class="rounded-lg px-3 py-1.5 text-sm font-medium {{ request()->routeIs('users.discover') ? 'bg-brand-50 text-brand-700' : 'text-stone-600' }}">Discover</a>
                 @auth
                     <a href="{{ route('dashboard') }}" class="rounded-lg px-3 py-1.5 text-sm font-medium text-stone-600">Dashboard</a>
                     <a href="{{ route('books.index') }}" class="rounded-lg px-3 py-1.5 text-sm font-medium text-stone-600">My Books</a>

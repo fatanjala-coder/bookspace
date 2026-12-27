@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Book;
+use App\Models\BookReview;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -24,9 +25,25 @@ class PublicProfileController extends Controller
             ->take(6)
             ->get();
 
+        $reviews = BookReview::query()
+            ->where('user_id', $user->id)
+            ->whereHas('book', fn ($query) => $query->where('visibility', Book::VISIBILITY_PUBLIC))
+            ->with(['book:id,title,author,reading_status,visibility,user_id'])
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $activities = $user->publicBooks()
+            ->select(['id', 'user_id', 'title', 'reading_status', 'updated_at'])
+            ->latest('updated_at')
+            ->take(6)
+            ->get();
+
         return view('users.public', [
             'profileUser' => $user,
             'books' => $books,
+            'reviews' => $reviews,
+            'activities' => $activities,
             'totalBooks' => (int) ($stats->total ?? 0),
             'readCount' => (int) ($stats->read_count ?? 0),
             'readingCount' => (int) ($stats->reading_count ?? 0),

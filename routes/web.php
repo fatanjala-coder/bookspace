@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\BookReviewController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DiscoverUserController;
 use App\Http\Controllers\ExploreController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicProfileController;
@@ -15,6 +16,7 @@ Route::get('/', fn () => auth()->check()
     : redirect()->route('explore'));
 
 Route::get('/explore', [ExploreController::class, 'index'])->name('explore');
+Route::get('/discover', [DiscoverUserController::class, 'index'])->name('users.discover');
 Route::get('/u/{user:username}', [PublicProfileController::class, 'show'])->name('users.show');
 Route::get('/u/{user:username}/books', [PublicProfileController::class, 'bookshelf'])->name('users.books');
 

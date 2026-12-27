@@ -56,6 +56,14 @@
                     My Profile
                 </a>
 
+                @can('manage-genres')
+                    <p class="px-3.5 pb-2 pt-6 text-[11px] font-semibold uppercase tracking-wider text-stone-400">Administrasi</p>
+                    <a href="{{ route('admin.genres.index') }}" class="nav-link {{ request()->routeIs('admin.genres.*') ? 'nav-link-active' : '' }}">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.65 18.65 0 0 0 2.5-2.5c.541-.828.364-1.908-.335-2.607L9.568 3Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M18 11.25 6.75 0a2.25 2.25 0 0 0-3 3l11.25 11.25"/></svg>
+                        Kelola Genre
+                    </a>
+                @endcan
+
                 <p class="px-3.5 pb-2 pt-6 text-[11px] font-semibold uppercase tracking-wider text-stone-400">Akun</p>
 
                 <a href="{{ route('profile.edit') }}" class="nav-link {{ request()->routeIs('profile.edit') ? 'nav-link-active' : '' }}">

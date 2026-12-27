@@ -7,6 +7,7 @@ use App\Http\Controllers\BookReviewController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DiscoverUserController;
 use App\Http\Controllers\ExploreController;
+use App\Http\Controllers\GenreController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicProfileController;
 use Illuminate\Support\Facades\Route;
@@ -44,6 +45,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/books/{book}/reviews', [BookReviewController::class, 'store'])->name('books.reviews.store');
     Route::put('/books/{book}/reviews/{review}', [BookReviewController::class, 'update'])->name('books.reviews.update');
     Route::delete('/books/{book}/reviews/{review}', [BookReviewController::class, 'destroy'])->name('books.reviews.destroy');
+
+    Route::get('/admin/genres', [GenreController::class, 'index'])->name('admin.genres.index');
+    Route::post('/admin/genres', [GenreController::class, 'store'])->name('admin.genres.store');
+    Route::put('/admin/genres/{genre}', [GenreController::class, 'update'])->name('admin.genres.update');
+    Route::delete('/admin/genres/{genre}', [GenreController::class, 'destroy'])->name('admin.genres.destroy');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

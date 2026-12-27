@@ -17,7 +17,7 @@
             <form method="POST" action="{{ route('books.update', $book) }}" enctype="multipart/form-data" class="mt-6">
                 @csrf
                 @method('PUT')
-                @include('books._form', ['book' => $book, 'categories' => $categories])
+                @include('books._form', ['book' => $book])
 
                 <div class="mt-7 flex flex-wrap items-center justify-end gap-3 border-t border-stone-100 pt-5">
                     <a href="{{ route('books.show', $book) }}" class="btn-secondary">Batal</a>

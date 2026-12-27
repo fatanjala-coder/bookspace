@@ -14,13 +14,13 @@
 - Halaman Profile: ubah nama/email, ganti password dengan verifikasi password saat ini, dan hapus akun beserta koleksi & cover-nya.
 
 ### Pengelolaan Buku (CRUD)
-Setiap buku memiliki: **ID, Judul, Penulis, Penerbit, Tahun Terbit, ISBN (opsional), Kategori/Genre, Deskripsi, Cover (opsional), Status Membaca, Tanggal Ditambahkan** (`created_at`).
-- Tambah buku baru (upload cover opsional dengan pratinjau).
-- Lihat detail buku + ubah status membaca cepat.
-- Edit informasi buku, ganti atau hapus cover.
+Setiap buku memiliki: **ID, Judul, Penulis, Penerbit, Tahun Terbit, ISBN (opsional), Multiple Genres (relasi many-to-many), Deskripsi, Cover (opsional), Status Membaca, Visibilitas, Tanggal Ditambahkan** (`created_at`).
+- Tambah buku baru (upload cover opsional dengan pratinjau) dengan **pemilih multi-genre interaktif** (22 genre bawaan + genre baru, jumlah pilihan, hapus chip).
+- Lihat detail buku menampilkan **semua genre** + ubah status membaca cepat.
+- Edit informasi buku, tambah/hapus genre, ganti atau hapus cover.
 - Hapus buku dengan modal konfirmasi (file cover ikut dihapus).
 - Pencarian berdasarkan **judul atau penulis**.
-- Filter berdasarkan **kategori** dan **status membaca** (bisa digabung).
+- Filter berdasarkan **satu atau beberapa genre** dan **status membaca** (bisa digabung, tanpa duplikasi hasil).
 - **Pagination** 12 buku per halaman dengan query string yang tetap tersimpan.
 
 ### Dashboard
@@ -28,6 +28,13 @@ Setiap buku memiliki: **ID, Judul, Penulis, Penerbit, Tahun Terbit, ISBN (opsion
 - Visualisasi: **donut chart** distribusi status, **bar chart** buku ditambahkan 6 bulan terakhir, dan **bar kategori favorit**.
 - Buku terakhir ditambahkan & daftar koleksi terbaru.
 - Seluruh data dihitung langsung dari database milik user yang sedang login.
+
+### Social Reading Platform
+- **Explore** (`/explore`): katalog buku public dengan pencarian judul/penulis, filter **multi-genre**, status membaca, dan pagination.
+- **Discover Users** (`/discover`): direktori pembaca dengan bio, statistik buku public, dan tautan ke profil.
+- **Public Profile & Bookshelf** (`/u/{username}`, `/u/{username}/books`): menampilkan semua genre tiap buku dan filter genre.
+- **Book Reviews** (`/books/{book}/reviews`): rating 1–5 + ulasan dengan otorisasi pemilik ulasan.
+- **Kelola Genre** (`/admin/genres`): tersedia untuk email yang tercantum di `ADMIN_EMAILS` (tambah/rename/hapus genre tanpa duplikat; genre yang masih dipakai tidak bisa dihapus).
 
 ### Status Membaca
 | Key | Label |
@@ -84,6 +91,16 @@ Relasi: **satu `User` memiliki banyak `Book` (One-to-Many)**, dengan `books.user
 | `updated_at` | timestamp | |
 
 Index tambahan: `(user_id, created_at)`, `(user_id, category)`, `(user_id, reading_status)`, `(user_id, title)`.
+Kolom lama `books.category` **dipertahankan** untuk kompatibilitas & hasil backfill; genre jamak disimpan di tabel pivot, bukan CSV di `books`.
+
+### Tabel `genres` & `book_genre`
+| Tabel | Kolom | Keterangan |
+| --- | --- | --- |
+| `genres` | `id`, `name` (unique), `slug` (unique), `timestamps` | 22 genre bawaan + genre buatan pengguna/admin |
+| `book_genre` | `book_id` (FK → `books.id`, cascade), `genre_id` (FK → `genres.id`, cascade) | Primary key & unique `(book_id, genre_id)`, index `(genre_id, book_id)` |
+
+Relasi: `Book::genres()` dan `Genre::books()` memakai `belongsToMany`. Migration `2026_12_27_000001_create_genres_and_book_genre_tables.php` melakukan backfill dari `books.category` secara bertahap (`chunkById`) **tanpa menghapus kolom lama**.
+
 Tabel pendukung Laravel: `password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `migrations`.
 
 > File migration ada di `database/migrations/`, factory di `database/factories/`, seeder di `database/seeders/`, dan referensi DDL MySQL di `database/schema.sql`. **Tidak ada database production atau data pribadi yang diunggah ke repository.**
@@ -194,6 +211,9 @@ Aplikasi ini kompatibel dengan **Railpack** (builder default Railway): PHP 8.4 +
    QUEUE_CONNECTION=database
    LOG_CHANNEL=stderr
    FILESYSTEM_DISK=public
+
+   # Opsional: email admin yang boleh mengelola katalog genre di /admin/genres
+   ADMIN_EMAILS=admin@example.com
    ```
 4. **Storage cover persisten**: tambahkan **Volume** pada service web dengan mount path `/app/storage/app/public` (1 replica). Railpack otomatis menjalankan `php artisan storage:link` dan `php artisan migrate --force` saat container start; healthcheck memakai `GET /up`.
 5. **Jangan** menjalankan `db:seed` di produksi agar tidak membuat akun demo di database publik.
@@ -208,7 +228,7 @@ Aplikasi ini kompatibel dengan **Railpack** (builder default Railway): PHP 8.4 +
 ```bash
 php artisan test
 ```
-Cakupan otomatis meliputi: registrasi, login/logout, rate limiting & validasi, CRUD buku, upload/hapus cover, pencarian, filter, pagination, dashboard statistik, profile, relasi Eloquent, cascade delete, dan **authorization antar-user (403)**.
+Cakupan otomatis meliputi: registrasi, login/logout, rate limiting & validasi, CRUD buku, upload/hapus cover, **multiple genres (tambah/hapus, reuse tanpa duplikat, filter multi-genre, persistensi, backfill migrasi)**, pencarian, filter, pagination, dashboard statistik, profile, Explore/Discover/Public Profile, review, relasi Eloquent, cascade delete, dan **authorization antar-user (403)**.
 
 ---
 
@@ -226,16 +246,15 @@ Cakupan otomatis meliputi: registrasi, login/logout, rate limiting & validasi, C
 
 ## 📄 Halaman
 
-1. Login (`/login`)
-2. Register (`/register`)
-3. Dashboard (`/dashboard`)
-4. My Books (`/books`)
-5. Add New Book (`/books/create`)
-6. Edit Book (`/books/{book}/edit`)
-7. Book Detail (`/books/{book}`)
-8. Profile / Account Settings (`/profile`)
+1. Login (`/login`) & Register (`/register`)
+2. Dashboard (`/dashboard`)
+3. My Books (`/books`), Add New Book (`/books/create`), Edit Book (`/books/{book}/edit`), Book Detail (`/books/{book}`)
+4. Explore Books (`/explore`) & Discover Users (`/discover`)
+5. Public Profile (`/u/{username}`) & Bookshelf (`/u/{username}/books`)
+6. Profile / Account Settings (`/profile`)
+7. Kelola Genre (`/admin/genres`, khusus `ADMIN_EMAILS`)
 
-Sidebar responsif: Dashboard, My Books, Add Book, Profile, Logout — dengan drawer untuk tablet & smartphone.
+Sidebar responsif: Dashboard, My Books, Explore Books, Discover Users, My Profile, Settings, Logout — dengan drawer untuk tablet & smartphone.
 
 ---
 

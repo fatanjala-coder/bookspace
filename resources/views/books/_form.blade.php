@@ -35,24 +35,9 @@
         @error('isbn') <p class="field-error">{{ $message }}</p> @enderror
     </div>
 
-    <div>
-        <label for="category" class="field-label">Kategori / Genre <span class="text-rose-500">*</span></label>
-        <input id="category" name="category" type="text" list="category-suggestions"
-            value="{{ old('category', $book->category ?? '') }}" required maxlength="100"
-            placeholder="Fiksi, Teknologi, Sejarah..." class="field-input @error('category') border-rose-400 @enderror">
-        <datalist id="category-suggestions">
-            @foreach ($categories ?? [] as $cat)
-                <option value="{{ $cat }}"></option>
-            @endforeach
-            <option value="Fiksi"></option>
-            <option value="Novel"></option>
-            <option value="Sejarah"></option>
-            <option value="Pengembangan Diri"></option>
-            <option value="Teknologi"></option>
-            <option value="Filsafat"></option>
-            <option value="Biografi"></option>
-        </datalist>
-        @error('category') <p class="field-error">{{ $message }}</p> @enderror
+    <div class="md:col-span-2">
+        <label class="field-label">Genre <span class="text-rose-500">*</span></label>
+        @include('genres._selector')
     </div>
 
     <div>

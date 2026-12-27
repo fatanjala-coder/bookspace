@@ -17,35 +17,30 @@
     </div>
 
     <div class="card mb-6 p-4 sm:p-5">
-        <form method="GET" action="{{ route('users.books', $profileUser) }}" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
-            <div class="lg:col-span-5">
-                <label for="q" class="field-label">Cari Buku</label>
-                <input id="q" name="q" type="search" value="{{ $search }}" placeholder="Judul atau penulis..." class="field-input">
+        <form method="GET" action="{{ route('users.books', $profileUser) }}" class="space-y-4">
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+                <div class="lg:col-span-5">
+                    <label for="q" class="field-label">Cari Buku</label>
+                    <input id="q" name="q" type="search" value="{{ $search }}" placeholder="Judul atau penulis..." class="field-input">
+                </div>
+                <div class="lg:col-span-3">
+                    <label for="status" class="field-label">Status</label>
+                    <select id="status" name="status" class="field-input">
+                        <option value="">Semua status</option>
+                        @foreach (\App\Models\Book::SOCIAL_STATUSES as $key => $label)
+                            <option value="{{ $key }}" @selected($status === $key)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="flex gap-2 lg:col-span-4">
+                    <button type="submit" class="btn-primary flex-1">Filter</button>
+                    @if ($search || $category || $selectedGenres || $status)
+                        <a href="{{ route('users.books', $profileUser) }}" class="btn-secondary">Reset</a>
+                    @endif
+                </div>
             </div>
-            <div class="lg:col-span-3">
-                <label for="category" class="field-label">Kategori</label>
-                <select id="category" name="category" class="field-input">
-                    <option value="">Semua kategori</option>
-                    @foreach ($categories as $cat)
-                        <option value="{{ $cat }}" @selected($category === $cat)>{{ $cat }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="lg:col-span-2">
-                <label for="status" class="field-label">Status</label>
-                <select id="status" name="status" class="field-input">
-                    <option value="">Semua status</option>
-                    @foreach (\App\Models\Book::SOCIAL_STATUSES as $key => $label)
-                        <option value="{{ $key }}" @selected($status === $key)>{{ $label }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="flex gap-2 lg:col-span-2">
-                <button type="submit" class="btn-primary flex-1">Filter</button>
-                @if ($search || $category || $status)
-                    <a href="{{ route('users.books', $profileUser) }}" class="btn-secondary">Reset</a>
-                @endif
-            </div>
+
+            @include('genres._filter', ['genres' => $genres, 'selectedGenres' => $selectedGenres])
         </form>
     </div>
 
@@ -64,7 +59,9 @@
                             <span class="status-badge w-fit {{ \App\Models\Book::STATUS_BADGES[$book->reading_status] ?? '' }}">{{ $book->status_display_label }}</span>
                             <h2 class="mt-2 line-clamp-2 font-display text-base font-bold leading-snug text-ink">{{ $book->title }}</h2>
                             <p class="mt-1 line-clamp-1 text-sm text-stone-500">{{ $book->author }}</p>
-                            <p class="mt-2 text-xs text-stone-400">{{ $book->category }} · {{ $book->publication_year }}</p>
+                            <div class="mt-2">
+                                @include('genres._badges', ['book' => $book, 'limit' => 3])
+                            </div>
                         </div>
                     </div>
                     <div class="mt-auto flex items-center justify-between gap-3 border-t border-stone-100 px-4 py-3">

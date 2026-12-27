@@ -18,7 +18,7 @@
                     <span class="status-badge {{ \App\Models\Book::STATUS_BADGES[$book->reading_status] ?? '' }}">
                         {{ $book->status_label }}
                     </span>
-                    <span class="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-medium text-stone-600">{{ $book->category }}</span>
+                    @include('genres._badges', ['book' => $book, 'limit' => 8])
                     <span class="rounded-full px-2.5 py-1 text-xs font-medium {{ $book->isPublic ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-100' : 'bg-stone-100 text-stone-600' }}">
                         {{ $book->isPublic ? 'Public' : 'Private' }}
                     </span>
@@ -42,7 +42,7 @@
                     </div>
                     <div>
                         <dt class="text-xs font-medium uppercase tracking-wide text-stone-400">Kategori</dt>
-                        <dd class="mt-1 font-semibold text-ink">{{ $book->category }}</dd>
+                        <dd class="mt-1 font-semibold text-ink">{{ $book->genres->pluck('name')->join(', ') ?: $book->category }}</dd>
                     </div>
                     <div>
                         <dt class="text-xs font-medium uppercase tracking-wide text-stone-400">Ditambahkan</dt>

@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Book;
+use App\Models\Genre;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -78,6 +79,25 @@ class BookFactory extends Factory
             'reading_status' => fake()->randomElement(array_keys(Book::STATUSES)),
             'visibility' => Book::VISIBILITY_PRIVATE,
         ];
+    }
+
+    public function configure(): static
+    {
+        return $this->afterCreating(function (Book $book): void {
+            if ($book->genres()->exists() || ! $book->category) {
+                return;
+            }
+
+            $genre = Genre::findOrCreateByName($book->category);
+            $book->genres()->syncWithoutDetaching([$genre->id]);
+        });
+    }
+
+    public function withGenres(array $names): static
+    {
+        return $this->afterCreating(function (Book $book) use ($names): void {
+            $book->syncGenres($names);
+        });
     }
 
     public function withStatus(string $status): static

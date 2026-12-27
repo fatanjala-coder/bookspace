@@ -90,4 +90,105 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-auto-submit]').forEach((element) => {
         element.addEventListener('change', () => element.form?.requestSubmit());
     });
+
+    // Interactive multi-genre selector (book create/edit)
+    document.querySelectorAll('[data-genre-selector]').forEach((root) => {
+        const options = root.querySelector('[data-genre-options]');
+        const selectedBox = root.querySelector('[data-genre-selected]');
+        const countBox = root.querySelector('[data-genre-count]');
+        const newInput = root.querySelector('[data-genre-new]');
+        const addButton = root.querySelector('[data-genre-add]');
+
+        const refresh = () => {
+            const checked = [...root.querySelectorAll('[data-genre-checkbox]:checked')];
+
+            root.querySelectorAll('[data-genre-checkbox]').forEach((checkbox) => {
+                checkbox.nextElementSibling?.classList.toggle('genre-chip-active', checkbox.checked);
+            });
+
+            selectedBox.innerHTML = '';
+            checked.forEach((checkbox) => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700';
+                const label = document.createElement('span');
+                label.textContent = checkbox.value;
+                const remove = document.createElement('span');
+                remove.setAttribute('aria-hidden', 'true');
+                remove.textContent = '×';
+                chip.append(label, remove);
+                chip.title = 'Hapus ' + checkbox.value;
+                chip.addEventListener('click', () => {
+                    checkbox.checked = false;
+                    refresh();
+                });
+                selectedBox.appendChild(chip);
+            });
+
+            countBox.textContent = checked.length + ' genre dipilih';
+        };
+
+        root.addEventListener('change', (event) => {
+            if (event.target.matches('[data-genre-checkbox]')) refresh();
+        });
+
+        const addGenre = () => {
+            const name = (newInput?.value || '').trim().replace(/\s+/g, ' ');
+            if (!name || !options) return;
+
+            const existing = [...root.querySelectorAll('[data-genre-checkbox]')]
+                .find((checkbox) => checkbox.value.toLowerCase() === name.toLowerCase());
+
+            if (existing) {
+                existing.checked = true;
+            } else {
+                const label = document.createElement('label');
+                label.className = 'cursor-pointer';
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.name = 'genres[]';
+                checkbox.value = name;
+                checkbox.className = 'sr-only';
+                checkbox.dataset.genreCheckbox = '';
+                checkbox.checked = true;
+                const span = document.createElement('span');
+                span.className = 'genre-chip';
+                span.textContent = name;
+                label.append(checkbox, span);
+                options.appendChild(label);
+            }
+
+            newInput.value = '';
+            refresh();
+        };
+
+        addButton?.addEventListener('click', addGenre);
+        newInput?.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                addGenre();
+            }
+        });
+
+        refresh();
+    });
+
+    // Visual toggle for multi-genre filter chips
+    document.querySelectorAll('[data-genre-filter]').forEach((container) => {
+        const root = container.closest('form');
+        const countBox = root?.querySelector('[data-genre-filter-count]');
+
+        const refresh = () => {
+            const checkboxes = [...container.querySelectorAll('[data-genre-filter-checkbox]')];
+            checkboxes.forEach((checkbox) => {
+                checkbox.nextElementSibling?.classList.toggle('genre-chip-active', checkbox.checked);
+            });
+            if (countBox) countBox.textContent = checkboxes.filter((c) => c.checked).length + ' dipilih';
+        };
+
+        container.addEventListener('change', (event) => {
+            if (event.target.matches('[data-genre-filter-checkbox]')) refresh();
+        });
+        refresh();
+    });
 });

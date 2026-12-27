@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Book;
 use App\Models\BookReview;
+use App\Models\User;
 use App\Policies\BookPolicy;
 use App\Policies\BookReviewPolicy;
 use Illuminate\Support\Facades\Gate;
@@ -26,5 +27,11 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Book::class, BookPolicy::class);
         Gate::policy(BookReview::class, BookReviewPolicy::class);
+
+        Gate::define('manage-genres', function (User $user): bool {
+            $admins = array_map('strtolower', config('bookspace.admin_emails', []));
+
+            return in_array(strtolower($user->email), $admins, true);
+        });
     }
 }

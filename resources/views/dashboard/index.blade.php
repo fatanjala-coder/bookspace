@@ -118,10 +118,10 @@
 
         <!-- Categories -->
         <div class="card p-5 sm:p-6">
-            <h3 class="font-display text-base font-bold text-ink">Kategori Favorit</h3>
-            <p class="mt-0.5 text-xs text-stone-500">Kategori terbanyak di koleksi</p>
+            <h3 class="font-display text-base font-bold text-ink">Genre Favorit</h3>
+            <p class="mt-0.5 text-xs text-stone-500">Genre terbanyak di koleksi</p>
             @if ($categoryStats->isEmpty())
-                <p class="mt-8 text-center text-sm text-stone-400">Belum ada kategori.</p>
+                <p class="mt-8 text-center text-sm text-stone-400">Belum ada genre.</p>
             @else
                 <div class="mt-5 space-y-3">
                     @foreach ($categoryStats as $name => $count)
@@ -190,7 +190,7 @@
                                 @include('books._cover', ['book' => $book, 'size' => 'sm'])
                                 <div class="min-w-0 flex-1">
                                     <p class="truncate text-sm font-semibold text-ink">{{ $book->title }}</p>
-                                    <p class="truncate text-xs text-stone-500">{{ $book->author }} &middot; {{ $book->category }}</p>
+                                    <p class="truncate text-xs text-stone-500">{{ $book->author }} &middot; {{ $book->genres->pluck('name')->join(', ') ?: $book->category }}</p>
                                     <p class="mt-0.5 text-[11px] text-stone-400">{{ $book->created_at->translatedFormat('d M Y') }}</p>
                                 </div>
                                 <span class="status-badge hidden sm:inline-flex {{ \App\Models\Book::STATUS_BADGES[$book->reading_status] ?? '' }}">

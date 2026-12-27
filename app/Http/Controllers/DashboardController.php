@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Book;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -22,15 +23,18 @@ class DashboardController extends Controller
         $finishedCount = (int) $statusCounts->get(Book::STATUS_FINISHED, 0);
         $completionRate = $totalBooks > 0 ? (int) round($finishedCount / $totalBooks * 100) : 0;
 
-        $latestBook = (clone $books)->latest()->first();
-        $recentBooks = (clone $books)->latest()->take(5)->get();
+        $latestBook = (clone $books)->with('genres:id,name,slug')->latest()->first();
+        $recentBooks = (clone $books)->with('genres:id,name,slug')->latest()->take(5)->get();
 
-        $categoryStats = (clone $books)
-            ->selectRaw('category, count(*) as aggregate')
-            ->groupBy('category')
+        $categoryStats = DB::table('genres')
+            ->join('book_genre', 'genres.id', '=', 'book_genre.genre_id')
+            ->join('books', 'books.id', '=', 'book_genre.book_id')
+            ->where('books.user_id', auth()->id())
+            ->groupBy('genres.id', 'genres.name')
             ->orderByDesc('aggregate')
             ->limit(6)
-            ->pluck('aggregate', 'category');
+            ->selectRaw('genres.name, count(*) as aggregate')
+            ->pluck('aggregate', 'genres.name');
 
         $start = now()->subMonths(5)->startOfMonth();
         $monthlyCounts = (clone $books)

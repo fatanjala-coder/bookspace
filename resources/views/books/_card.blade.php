@@ -15,7 +15,9 @@
                 {{ $book->title }}
             </h3>
             <p class="mt-1 line-clamp-1 text-sm text-stone-500">{{ $book->author }}</p>
-            <p class="mt-auto pt-3 text-xs text-stone-400">{{ $book->category }} &middot; {{ $book->publication_year }}</p>
+            <div class="mt-auto pt-3">
+                @include('genres._badges', ['book' => $book, 'limit' => 3, 'linked' => false])
+            </div>
         </div>
     </div>
     @if ($book->description)

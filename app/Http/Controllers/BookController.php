@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreBookRequest;
 use App\Http\Requests\UpdateBookRequest;
 use App\Models\Book;
+use App\Models\Genre;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -15,45 +16,53 @@ class BookController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = auth()->user()->books()->latest();
-
         $search = trim((string) $request->query('q', ''));
         $category = trim((string) $request->query('category', ''));
+        $selectedGenres = $this->selectedGenres($request);
         $status = trim((string) $request->query('status', ''));
 
-        $query->search($search ?: null)
-            ->category($category ?: null)
-            ->readingStatus($status ?: null);
+        $books = auth()->user()->books()
+            ->with('genres:id,name,slug')
+            ->latest()
+            ->search($search ?: null)
+            ->when($selectedGenres !== [], fn ($query) => $query->hasGenres($selectedGenres))
+            ->when($selectedGenres === [] && $category !== '', fn ($query) => $query->category($category))
+            ->readingStatus($status ?: null)
+            ->paginate(12)
+            ->withQueryString();
 
-        $books = $query->paginate(12)->withQueryString();
-
-        $categories = auth()->user()->books()
-            ->select('category')
-            ->distinct()
-            ->orderBy('category')
-            ->pluck('category');
-
-        return view('books.index', compact('books', 'categories', 'search', 'category', 'status'));
+        return view('books.index', [
+            'books' => $books,
+            'genres' => Genre::orderBy('name')->get(['id', 'name', 'slug']),
+            'selectedGenres' => $selectedGenres,
+            'search' => $search,
+            'category' => $category,
+            'status' => $status,
+        ]);
     }
 
     public function create(): View
     {
-        $categories = $this->suggestedCategories();
-
-        return view('books.create', compact('categories'));
+        return view('books.create', [
+            'genres' => Genre::options(),
+            'selectedGenres' => [],
+        ]);
     }
 
     public function store(StoreBookRequest $request): RedirectResponse
     {
-        $data = $request->safe()->except(['cover', 'remove_cover']);
+        $submittedGenres = $this->submittedGenres($request);
+        $data = $request->safe()->except(['cover', 'remove_cover', 'genres']);
         $data['user_id'] = auth()->id();
         $data['visibility'] = $data['visibility'] ?? Book::VISIBILITY_PRIVATE;
+        $data['category'] = $data['category'] ?? (Genre::resolveNames($submittedGenres)[0] ?? '');
 
         if ($request->hasFile('cover')) {
             $data['cover_path'] = $request->file('cover')->store('covers', 'public');
         }
 
         $book = Book::create($data);
+        $book->syncGenres($submittedGenres);
 
         return redirect()->route('books.show', $book)
             ->with('success', 'Buku berhasil ditambahkan ke koleksi Anda.');
@@ -69,6 +78,7 @@ class BookController extends Controller
 
         $book->load([
             'user:id,name,username,bio,profile_photo_path',
+            'genres:id,name,slug',
             'reviews' => fn ($query) => $query->latest()->with('user:id,name,username,profile_photo_path'),
         ])->loadCount('reviews')->loadAvg('reviews', 'rating');
 
@@ -78,18 +88,23 @@ class BookController extends Controller
     public function edit(Book $book): View
     {
         $this->authorize('update', $book);
+        $book->load('genres:id,name,slug');
 
-        $categories = $this->suggestedCategories();
-
-        return view('books.edit', compact('book', 'categories'));
+        return view('books.edit', [
+            'book' => $book,
+            'genres' => Genre::options(),
+            'selectedGenres' => $book->genres->pluck('name')->all(),
+        ]);
     }
 
     public function update(UpdateBookRequest $request, Book $book): RedirectResponse
     {
         $this->authorize('update', $book);
 
-        $data = $request->safe()->except(['cover', 'remove_cover']);
+        $submittedGenres = $this->submittedGenres($request);
+        $data = $request->safe()->except(['cover', 'remove_cover', 'genres']);
         $data['visibility'] = $data['visibility'] ?? $book->visibility;
+        $data['category'] = $data['category'] ?? (Genre::resolveNames($submittedGenres)[0] ?? $book->category);
 
         if ($request->boolean('remove_cover') && $book->cover_path) {
             Storage::disk('public')->delete($book->cover_path);
@@ -104,6 +119,7 @@ class BookController extends Controller
         }
 
         $book->update($data);
+        $book->syncGenres($submittedGenres);
 
         return redirect()->route('books.show', $book)
             ->with('success', 'Informasi buku berhasil diperbarui.');
@@ -136,13 +152,23 @@ class BookController extends Controller
         return back()->with('success', 'Status membaca berhasil diperbarui.');
     }
 
-    private function suggestedCategories(): array
+    private function submittedGenres(Request $request): array
     {
-        return auth()->user()->books()
-            ->select('category')
-            ->distinct()
-            ->orderBy('category')
-            ->pluck('category')
-            ->all();
+        $genres = $request->input('genres');
+
+        if (is_array($genres) && $genres !== []) {
+            return $genres;
+        }
+
+        $category = trim((string) $request->input('category', ''));
+
+        return $category !== '' ? [$category] : [];
+    }
+
+    private function selectedGenres(Request $request): array
+    {
+        $genres = $request->query('genres', []);
+
+        return is_array($genres) ? array_values(array_filter(array_map('trim', $genres))) : [];
     }
 }

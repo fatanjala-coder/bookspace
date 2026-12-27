@@ -7,45 +7,40 @@
         <div>
             <span class="inline-flex rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-brand-100">Bookspace Community</span>
             <h1 class="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">Explore Public Books</h1>
-            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-stone-500">Temukan buku yang dibagikan pembaca lain, lihat status bacanya, dan kunjungi bookshelf mereka.</p>
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-stone-500">Temukan buku yang dibagikan pembaca lain, filter berdasarkan satu atau banyak genre, dan kunjungi bookshelf mereka.</p>
         </div>
         <p class="text-sm text-stone-500"><span class="font-semibold text-ink">{{ $books->total() }}</span> buku public ditemukan</p>
     </div>
 
     <div class="card mb-6 p-4 sm:p-5">
-        <form method="GET" action="{{ route('explore') }}" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
-            <div class="lg:col-span-3">
-                <label for="q" class="field-label">Judul Buku</label>
-                <input id="q" name="q" type="search" value="{{ $search }}" placeholder="Cari judul..." class="field-input">
+        <form method="GET" action="{{ route('explore') }}" class="space-y-4">
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+                <div class="lg:col-span-3">
+                    <label for="q" class="field-label">Judul Buku</label>
+                    <input id="q" name="q" type="search" value="{{ $search }}" placeholder="Cari judul..." class="field-input">
+                </div>
+                <div class="lg:col-span-3">
+                    <label for="author" class="field-label">Penulis</label>
+                    <input id="author" name="author" type="search" value="{{ $author }}" placeholder="Cari penulis..." class="field-input">
+                </div>
+                <div class="lg:col-span-2">
+                    <label for="status" class="field-label">Status Membaca</label>
+                    <select id="status" name="status" class="field-input">
+                        <option value="">Semua status</option>
+                        @foreach (\App\Models\Book::SOCIAL_STATUSES as $key => $label)
+                            <option value="{{ $key }}" @selected($status === $key)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="flex gap-2 lg:col-span-4">
+                    <button type="submit" class="btn-primary flex-1">Cari</button>
+                    @if ($search || $author || $category || $selectedGenres || $status)
+                        <a href="{{ route('explore') }}" class="btn-secondary">Reset</a>
+                    @endif
+                </div>
             </div>
-            <div class="lg:col-span-3">
-                <label for="author" class="field-label">Penulis</label>
-                <input id="author" name="author" type="search" value="{{ $author }}" placeholder="Cari penulis..." class="field-input">
-            </div>
-            <div class="lg:col-span-2">
-                <label for="category" class="field-label">Kategori</label>
-                <select id="category" name="category" class="field-input">
-                    <option value="">Semua kategori</option>
-                    @foreach ($categories as $cat)
-                        <option value="{{ $cat }}" @selected($category === $cat)>{{ $cat }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="lg:col-span-2">
-                <label for="status" class="field-label">Status Membaca</label>
-                <select id="status" name="status" class="field-input">
-                    <option value="">Semua status</option>
-                    @foreach (\App\Models\Book::SOCIAL_STATUSES as $key => $label)
-                        <option value="{{ $key }}" @selected($status === $key)>{{ $label }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="flex gap-2 lg:col-span-2">
-                <button type="submit" class="btn-primary flex-1">Cari</button>
-                @if ($search || $author || $category || $status)
-                    <a href="{{ route('explore') }}" class="btn-secondary">Reset</a>
-                @endif
-            </div>
+
+            @include('genres._filter', ['genres' => $genres, 'selectedGenres' => $selectedGenres])
         </form>
     </div>
 
@@ -72,7 +67,9 @@
                             <span class="status-badge w-fit {{ \App\Models\Book::STATUS_BADGES[$book->reading_status] ?? '' }}">{{ $book->status_display_label }}</span>
                             <h2 class="mt-2 line-clamp-2 font-display text-base font-bold leading-snug text-ink">{{ $book->title }}</h2>
                             <p class="mt-1 line-clamp-1 text-sm text-stone-500">{{ $book->author }}</p>
-                            <p class="mt-2 text-xs text-stone-400">{{ $book->category }} · {{ $book->publication_year }}</p>
+                            <div class="mt-2">
+                                @include('genres._badges', ['book' => $book, 'limit' => 3])
+                            </div>
                         </div>
                     </div>
                     <div class="mt-auto border-t border-stone-100 px-4 py-3">

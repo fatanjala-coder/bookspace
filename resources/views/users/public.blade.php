@@ -78,7 +78,9 @@
                                         <span class="status-badge w-fit {{ \App\Models\Book::STATUS_BADGES[$book->reading_status] ?? '' }}">{{ $book->status_display_label }}</span>
                                         <h3 class="mt-2 line-clamp-2 font-display text-base font-bold leading-snug text-ink">{{ $book->title }}</h3>
                                         <p class="mt-1 line-clamp-1 text-sm text-stone-500">{{ $book->author }}</p>
-                                        <p class="mt-2 text-xs text-stone-400">{{ $book->category }}</p>
+                                        <div class="mt-2">
+                                            @include('genres._badges', ['book' => $book, 'limit' => 3])
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="mt-auto flex items-center justify-between gap-3 border-t border-stone-100 px-4 py-3">
